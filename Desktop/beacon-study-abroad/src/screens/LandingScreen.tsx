@@ -1,11 +1,19 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  Extrapolation,
+  FadeInDown,
+  FadeInUp,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { CompareIcon, CourseIcon, SparkleIcon } from '../icons';
 import { PrimaryButton, SecondaryButton } from '../components/Buttons';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -17,6 +25,15 @@ export function LandingScreen() {
   const { tokens } = useAppTheme();
   const navigation = useNavigation<Nav>();
   const insets = useSafeAreaInsets();
+  const { height: viewportHeight } = useWindowDimensions();
+
+  const scrollY = useSharedValue(0);
+  const ctasY = useSharedValue(0);
+  const featuresY = useSharedValue(0);
+
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
 
   const features = [
     {
@@ -42,65 +59,187 @@ export function LandingScreen() {
     },
   ];
 
+  // Cinematic hero: parallax drift + bounce-zoom on overscroll as the user scrolls.
+  const heroStyle = useAnimatedStyle(() => {
+    const translateY = interpolate(scrollY.value, [-200, 0, 320], [-90, 0, 130], Extrapolation.CLAMP);
+    const scale = interpolate(scrollY.value, [-200, 0], [1.28, 1], Extrapolation.CLAMP);
+    return { transform: [{ translateY }, { scale }] };
+  });
+
+  // Decorative blobs drift at different speeds/directions for depth.
+  const blobAStyle = useAnimatedStyle(() => {
+    const translateY = interpolate(scrollY.value, [-200, 0, 320], [-60, 0, 220], Extrapolation.CLAMP);
+    const rotate = interpolate(scrollY.value, [0, 320], [0, 24], Extrapolation.CLAMP);
+    return { transform: [{ translateY }, { rotate: `${rotate}deg` }] };
+  });
+  const blobBStyle = useAnimatedStyle(() => {
+    const translateY = interpolate(scrollY.value, [-200, 0, 320], [-30, 0, 140], Extrapolation.CLAMP);
+    const rotate = interpolate(scrollY.value, [0, 320], [0, -18], Extrapolation.CLAMP);
+    return { transform: [{ translateY }, { rotate: `${rotate}deg` }] };
+  });
+
+  // Hero copy sinks + fades slightly faster than the gradient behind it (parallax layering).
+  const heroCopyStyle = useAnimatedStyle(() => {
+    const translateY = interpolate(scrollY.value, [0, 220], [0, 36], Extrapolation.CLAMP);
+    const opacity = interpolate(scrollY.value, [0, 220], [1, 0.4], Extrapolation.CLAMP);
+    return { transform: [{ translateY }], opacity };
+  });
+
+  const ctasStyle = useAnimatedStyle(() => {
+    const start = ctasY.value - viewportHeight * 0.85;
+    const end = ctasY.value - viewportHeight * 0.55;
+    const progress = interpolate(scrollY.value, [start, end], [0, 1], Extrapolation.CLAMP);
+    return {
+      opacity: progress,
+      transform: [
+        { translateY: interpolate(progress, [0, 1], [44, 0]) },
+        { scale: interpolate(progress, [0, 1], [0.95, 1]) },
+      ],
+    };
+  });
+
   return (
     <View style={{ flex: 1, backgroundColor: tokens.bg }}>
       <StatusBar style="light" />
-      <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={['#5b52f0', '#4f46e5', '#3d31bd']} style={[styles.hero, { paddingTop: insets.top + 30 }]}>
-          <View style={styles.heroTopRow}>
-            <View style={styles.brandRow}>
-              <View style={styles.brandIcon}>
-                <SparkleIcon size={16} color="#fff" />
-              </View>
-              <Text style={styles.brandText}>Beacon</Text>
-            </View>
-            <Pressable onPress={() => navigation.navigate('Login')} style={styles.loginPill}>
-              <Text style={styles.loginPillText}>Log in</Text>
-            </Pressable>
-          </View>
-          <View style={styles.badge}>
-            <View style={styles.badgeDot} />
-            <Text style={styles.badgeText}>Powered by AI matching</Text>
-          </View>
-          <Text style={styles.headline}>Find your ideal university abroad with AI</Text>
-          <Text style={styles.heroSub}>
-            Tell us your goals once. Beacon matches you to the right universities, courses and scholarships worldwide.
-          </Text>
-        </LinearGradient>
+      <Animated.ScrollView
+        bounces
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
+        <View style={styles.heroClip}>
+          <Animated.View style={heroStyle}>
+            <LinearGradient
+              colors={['#5b52f0', '#4f46e5', '#3d31bd']}
+              style={[styles.hero, { paddingTop: insets.top + 30 }]}
+            >
+              <Animated.View style={[styles.blobA, blobAStyle]} />
+              <Animated.View style={[styles.blobB, blobBStyle]} />
 
-        <View style={styles.ctas}>
+              <Animated.View style={heroCopyStyle}>
+                <Animated.View entering={FadeInDown.duration(450)} style={styles.heroTopRow}>
+                  <View style={styles.brandRow}>
+                    <View style={styles.brandIcon}>
+                      <SparkleIcon size={16} color="#fff" />
+                    </View>
+                    <Text style={styles.brandText}>Beacon</Text>
+                  </View>
+                  <Pressable onPress={() => navigation.navigate('Login')} style={styles.loginPill}>
+                    <Text style={styles.loginPillText}>Log in</Text>
+                  </Pressable>
+                </Animated.View>
+
+                <Animated.View entering={FadeInDown.delay(80).duration(450)} style={styles.badge}>
+                  <View style={styles.badgeDot} />
+                  <Text style={styles.badgeText}>Powered by AI matching</Text>
+                </Animated.View>
+
+                <Animated.Text entering={FadeInDown.delay(150).duration(550)} style={styles.headline}>
+                  Find your ideal university abroad with AI
+                </Animated.Text>
+                <Animated.Text entering={FadeInDown.delay(230).duration(550)} style={styles.heroSub}>
+                  Tell us your goals once. Beacon matches you to the right universities, courses and scholarships
+                  worldwide.
+                </Animated.Text>
+              </Animated.View>
+            </LinearGradient>
+          </Animated.View>
+        </View>
+
+        <Animated.View
+          onLayout={(e) => {
+            ctasY.value = e.nativeEvent.layout.y;
+          }}
+          style={[styles.ctas, ctasStyle]}
+        >
           <PrimaryButton label="Get started" withArrow onPress={() => navigation.navigate('Login')} />
           <View style={styles.ctaRow}>
             <SecondaryButton label="Explore universities" onPress={() => navigation.navigate('Explore')} style={styles.ctaHalf} />
             <SecondaryButton label="AI counselor" onPress={() => navigation.navigate('Aria')} style={styles.ctaHalf} />
           </View>
-        </View>
+        </Animated.View>
 
-        <View style={styles.features}>
+        <View
+          style={styles.features}
+          onLayout={(e) => {
+            featuresY.value = e.nativeEvent.layout.y;
+          }}
+        >
           <Text style={[styles.featuresLabel, { color: tokens.onSurface3 }]}>WHY BEACON</Text>
           <View style={{ gap: 12 }}>
             {features.map((f, i) => (
-              <Animated.View
+              <FeatureCard
                 key={f.key}
-                entering={FadeInUp.delay(i * 80).duration(400)}
-                style={[styles.featureCard, { backgroundColor: tokens.surface, borderColor: tokens.outline2, shadowColor: tokens.shadowColor }]}
-              >
-                <View style={[styles.featureIcon, { backgroundColor: f.bg }]}>{f.icon}</View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[styles.featureTitle, { color: tokens.onSurface }]}>{f.title}</Text>
-                  <Text style={[styles.featureSub, { color: tokens.onSurface2 }]}>{f.sub}</Text>
-                </View>
-              </Animated.View>
+                feature={f}
+                index={i}
+                scrollY={scrollY}
+                featuresY={featuresY}
+                viewportHeight={viewportHeight}
+                tokens={tokens}
+              />
             ))}
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
 
+function FeatureCard({ feature, index, scrollY, featuresY, viewportHeight, tokens }: any) {
+  const cardStyle = useAnimatedStyle(() => {
+    const offset = index * 64;
+    const start = featuresY.value - viewportHeight * 0.82 + offset;
+    const end = featuresY.value - viewportHeight * 0.48 + offset;
+    const progress = interpolate(scrollY.value, [start, end], [0, 1], Extrapolation.CLAMP);
+    return {
+      opacity: progress,
+      transform: [
+        { translateY: interpolate(progress, [0, 1], [56, 0]) },
+        { scale: interpolate(progress, [0, 1], [0.9, 1]) },
+        { perspective: 800 },
+        { rotateX: `${interpolate(progress, [0, 1], [10, 0])}deg` },
+      ],
+    };
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.featureCard,
+        cardStyle,
+        { backgroundColor: tokens.surface, borderColor: tokens.outline2, shadowColor: tokens.shadowColor },
+      ]}
+    >
+      <View style={[styles.featureIcon, { backgroundColor: feature.bg }]}>{feature.icon}</View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[styles.featureTitle, { color: tokens.onSurface }]}>{feature.title}</Text>
+        <Text style={[styles.featureSub, { color: tokens.onSurface2 }]}>{feature.sub}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  hero: { paddingHorizontal: 26, paddingBottom: 38, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' },
+  heroClip: { overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 },
+  hero: { paddingHorizontal: 26, paddingBottom: 38, overflow: 'hidden' },
+  blobA: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(255,255,255,.10)',
+  },
+  blobB: {
+    position: 'absolute',
+    bottom: -50,
+    left: -40,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: 'rgba(255,255,255,.07)',
+  },
   heroTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 30 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   brandIcon: {
