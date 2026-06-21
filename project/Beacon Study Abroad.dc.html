@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  :root, [data-theme="light"] {
+    --page-bg: radial-gradient(120% 80% at 50% 0%, #edecf7 0%, #e3e1ee 60%, #dcdae8 100%);
+    --bg: #f4f3fb; --surface: #ffffff; --surface-2: #faf9ff; --surface-variant: #ecebf6;
+    --on-surface: #1a1924; --on-surface-2: #615f70; --on-surface-3: #908ea0;
+    --outline: #d3d1e0; --outline-2: #eceaf4;
+    --primary: #4f46e5; --on-primary: #ffffff; --primary-container: #e3e0ff; --on-primary-container: #221a78;
+    --accent: #0e9384; --accent-container: #d2f4ee; --on-accent-container: #064f48;
+    --amber: #d98a0b; --amber-container: #fbeccf;
+    --scrim: rgba(22,20,45,.42);
+    --home-ind: rgba(20,18,40,.28);
+    --shadow-sm: 0 1px 2px rgba(26,24,52,.06), 0 4px 14px rgba(26,24,52,.05);
+    --shadow-md: 0 2px 6px rgba(26,24,52,.07), 0 14px 36px rgba(26,24,52,.10);
+  }
+  [data-theme="dark"] {
+    --page-bg: radial-gradient(120% 80% at 50% 0%, #14121d 0%, #0c0b12 70%, #060509 100%);
+    --bg: #0f0e16; --surface: #1a1923; --surface-2: #211f2c; --surface-variant: #2a2837;
+    --on-surface: #e9e6f4; --on-surface-2: #a8a4ba; --on-surface-3: #76738a;
+    --outline: #3a3850; --outline-2: #272533;
+    --primary: #b0a8ff; --on-primary: #1d1480; --primary-container: #352f7d; --on-primary-container: #e4e0ff;
+    --accent: #5fe3cf; --accent-container: #0d3b36; --on-accent-container: #b6f4ea;
+    --amber: #f0b440; --amber-container: #3a2c0c;
+    --scrim: rgba(0,0,0,.6);
+    --home-ind: rgba(255,255,255,.6);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+    --shadow-md: 0 2px 8px rgba(0,0,0,.45), 0 18px 40px rgba(0,0,0,.5);
+  }
+  @keyframes b-fadeup { from { transform: translateY(14px); } to { transform:none; } }
+  @keyframes b-fadein { from { opacity:0; } to { opacity:1; } }
+  @keyframes b-scalein { from { opacity:0; transform: scale(.86); } to { opacity:1; transform: scale(1); } }
+  @keyframes b-screen { from { transform: translateY(10px); } to { transform:none; } }
+  @keyframes b-pop { 0% { transform: translateY(9px) scale(.92); } 60% { transform: translateY(0) scale(1.02); } 100% { transform: scale(1); } }
+  @keyframes b-spin { to { transform: rotate(360deg); } }
+  @keyframes b-pulse { 0%,100% { transform: scale(1); opacity:.55; } 50% { transform: scale(1.12); opacity:.9; } }
+  @keyframes b-shimmer { 0% { background-position: -340px 0; } 100% { background-position: 340px 0; } }
+  @keyframes b-bar { from { width: 4%; } to { width: 100%; } }
+  @keyframes b-dot { 0%,60%,100% { transform: translateY(0); opacity:.4; } 30% { transform: translateY(-5px); opacity:1; } }
+  @keyframes b-sparkle { 0%,100% { transform: rotate(0) scale(1); } 50% { transform: rotate(90deg) scale(1.15); } }
+  .b-scroll::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</helmet>
+
+<div id="app" data-theme="{{ theme }}" style="min-height:100vh; width:100%; display:flex; align-items:center; justify-content:center; background:var(--page-bg); padding:40px 0; font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+
+  <button onClick="{{ toggleTheme }}" style="position:fixed; top:24px; right:28px; z-index:200; width:48px; height:48px; border-radius:14px; border:1px solid var(--outline); background:var(--surface); color:var(--on-surface); box-shadow:var(--shadow-sm); cursor:pointer; display:flex; align-items:center; justify-content:center;">
+    <span style="font-weight:700; font-size:18px;">{{ themeIcon }}</span>
+  </button>
+
+  <div style="position:relative; width:392px; height:844px; background:#0a0a0e; border-radius:56px; padding:5px; box-shadow:0 50px 90px rgba(20,18,45,.34), 0 0 0 2px rgba(255,255,255,.04), inset 0 0 0 2px #1d1d24; flex:none;">
+    <div style="position:relative; width:100%; height:100%; border-radius:51px; overflow:hidden; background:var(--bg); display:flex; flex-direction:column;">
+
+      <!-- dynamic island -->
+      <div style="position:absolute; top:11px; left:50%; transform:translateX(-50%); width:118px; height:34px; border-radius:20px; background:#000; z-index:90;"></div>
+
+      <!-- status bar -->
+      <div style="position:absolute; top:0; left:0; right:0; height:50px; z-index:80; display:flex; align-items:center; justify-content:space-between; padding:16px 30px 0; color:{{ statusFg }}; pointer-events:none;">
+        <span style="font-size:15px; font-weight:700; letter-spacing:.3px;">9:41</span>
+        <span style="display:flex; gap:7px; align-items:center;">
+          <svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".6"/><rect x="4.5" y="4.6" width="3" height="6.4" rx=".6"/><rect x="9" y="2.3" width="3" height="8.7" rx=".6"/><rect x="13.5" y="0" width="3" height="11" rx=".6"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.6c2.1 0 4 .8 5.4 2.2l1-1A9 9 0 0 0 8 1a9 9 0 0 0-6.4 2.8l1 1A7.6 7.6 0 0 1 8 2.6Z"/><path d="M8 6c1.1 0 2.1.45 2.8 1.2l1-1A6 6 0 0 0 8 4.4 6 6 0 0 0 4.2 6.2l1 1A4 4 0 0 1 8 6Z"/><circle cx="8" cy="9.4" r="1.4"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="currentColor" fill-opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- scroll viewport -->
+      <div class="b-scroll" ref="{{ setScroller }}" style="flex:1; overflow-y:auto; overflow-x:hidden; position:relative;">
+
+        <!-- ===================== SPLASH ===================== -->
+        <sc-if value="{{ isSplash }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute; inset:0; background:linear-gradient(160deg,#5b52f0 0%,#4f46e5 42%,#3b2db8 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; animation:b-fadein .5s ease;">
+            <div style="position:relative; animation:b-scalein .7s cubic-bezier(.2,.8,.2,1);">
+              <div style="position:absolute; inset:-22px; border-radius:34px; background:rgba(255,255,255,.14); animation:b-pulse 2.4s ease-in-out infinite;"></div>
+              <div style="position:relative; width:96px; height:96px; border-radius:28px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.32); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2l2.5 6.4 6.8.3-5.3 4.3 1.8 6.6L12 16.4 6.2 19.8 8 13.2 2.7 8.9l6.8-.3z"/></svg>
+              </div>
+            </div>
+            <div style="text-align:center; animation:b-fadeup .7s .2s both;">
+              <div style="font-size:32px; font-weight:800; color:#fff; letter-spacing:-.5px;">Beacon</div>
+              <div style="font-size:15px; font-weight:500; color:rgba(255,255,255,.82); margin-top:4px;">Your AI study-abroad advisor</div>
+            </div>
+            <div style="position:absolute; bottom:64px; width:36px; height:36px; border:3px solid rgba(255,255,255,.25); border-top-color:#fff; border-radius:50%; animation:b-spin 1s linear infinite;"></div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== LANDING ===================== -->
+        <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+          <div style="min-height:100%; animation:b-screen .45s ease;">
+            <!-- hero -->
+            <div style="position:relative; padding:84px 26px 38px; background:linear-gradient(160deg,#5b52f0 0%,#4f46e5 48%,#3d31bd 100%); border-radius:0 0 34px 34px; overflow:hidden;">
+              <div style="position:absolute; top:-40px; right:-30px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.10);"></div>
+              <div style="position:absolute; bottom:-50px; left:-40px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.07);"></div>
+              <div style="position:relative; display:flex; align-items:center; justify-content:space-between; margin-bottom:30px;">
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <div style="width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); display:flex; align-items:center; justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2l2.5 6.4 6.8.3-5.3 4.3 1.8 6.6L12 16.4 6.2 19.8 8 13.2 2.7 8.9l6.8-.3z"/></svg>
+                  </div>
+                  <span style="color:#fff; font-weight:700; font-size:17px;">Beacon</span>
+                </div>
+                <button onClick="{{ goLogin }}" style="padding:8px 15px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; font:700 13px 'Plus Jakarta Sans'; cursor:pointer;">Log in</button>
+              </div>
+              <div style="position:relative; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); margin-bottom:16px;">
+                <span style="width:6px; height:6px; border-radius:50%; background:#5fe3cf;"></span>
+                <span style="color:#fff; font-size:12px; font-weight:600;">Powered by AI matching</span>
+              </div>
+              <h1 style="position:relative; margin:0; color:#fff; font-size:32px; line-height:1.16; font-weight:800; letter-spacing:-.6px; text-wrap:balance;">Find your ideal university abroad with AI</h1>
+              <p style="position:relative; margin:14px 0 0; color:rgba(255,255,255,.8); font-size:15px; line-height:1.5; max-width:300px;">Tell us your goals once. Beacon matches you to the right universities, courses and scholarships worldwide.</p>
+            </div>
+
+            <!-- CTAs -->
+            <div style="padding:24px 26px 6px; display:flex; flex-direction:column; gap:12px;">
+              <button onClick="{{ goLogin }}" style="width:100%; padding:17px; border:none; border-radius:18px; background:var(--primary); color:var(--on-primary); font:700 16px 'Plus Jakarta Sans'; cursor:pointer; box-shadow:0 8px 22px rgba(79,70,229,.32); display:flex; align-items:center; justify-content:center; gap:8px;">
+                Get started
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <div style="display:flex; gap:12px;">
+                <button onClick="{{ goExplore }}" style="flex:1; padding:15px; border:1.5px solid var(--outline); border-radius:16px; background:var(--surface); color:var(--on-surface); font:600 14px 'Plus Jakarta Sans'; cursor:pointer;">Explore universities</button>
+                <button onClick="{{ goAi }}" style="flex:1; padding:15px; border:1.5px solid var(--outline); border-radius:16px; background:var(--surface); color:var(--on-surface); font:600 14px 'Plus Jakarta Sans'; cursor:pointer;">AI counselor</button>
+              </div>
+            </div>
+
+            <!-- features -->
+            <div style="padding:22px 26px 40px;">
+              <div style="font-size:13px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;">Why Beacon</div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <sc-for list="{{ features }}" as="f" hint-placeholder-count="3">
+                  <div style="display:flex; gap:14px; align-items:center; padding:16px; background:var(--surface); border:1px solid var(--outline-2); border-radius:20px; box-shadow:var(--shadow-sm); animation:b-fadeup .5s both;">
+                    <div style="width:46px; height:46px; flex:none; border-radius:14px; background:{{ f.bg }}; display:flex; align-items:center; justify-content:center; color:{{ f.fg }};">
+                      <span style="width:22px; height:22px; display:block;">{{ f.icon }}</span>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-size:15.5px; font-weight:700; color:var(--on-surface);">{{ f.title }}</div>
+                      <div style="font-size:13px; color:var(--on-surface-2); margin-top:2px; line-height:1.4;">{{ f.sub }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== HOME ===================== -->
+        <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+          <div style="min-height:100%; padding:60px 0 120px; animation:b-screen .4s ease;">
+            <!-- header -->
+            <div style="padding:0 22px; display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+              <div>
+                <div style="font-size:13px; color:var(--on-surface-2); font-weight:500;">{{ greeting }}</div>
+                <div style="font-size:23px; font-weight:800; color:var(--on-surface); letter-spacing:-.4px;">Let's find your fit</div>
+              </div>
+              <div onClick="{{ goProfile }}" style="width:46px; height:46px; border-radius:15px; background:linear-gradient(135deg,#4f46e5,#8b82ff); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; cursor:pointer; box-shadow:var(--shadow-sm);">{{ userInitials }}</div>
+            </div>
+
+            <!-- profile match banner -->
+            <div style="margin:0 22px 24px; padding:20px; border-radius:24px; background:linear-gradient(135deg,#4f46e5 0%,#6a5cf0 55%,#3d31bd 100%); position:relative; overflow:hidden; box-shadow:0 14px 30px rgba(79,70,229,.28);">
+              <div style="position:absolute; top:-30px; right:-20px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.10);"></div>
+              <div style="position:relative; display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#5fe3cf"><path d="M12 2.2l2.5 6.4 6.8.3-5.3 4.3 1.8 6.6L12 16.4 6.2 19.8 8 13.2 2.7 8.9l6.8-.3z"/></svg>
+                <span style="color:rgba(255,255,255,.85); font-size:12.5px; font-weight:600;">Your AI profile is ready</span>
+              </div>
+              <div style="position:relative; color:#fff; font-size:18px; font-weight:700; line-height:1.3;">{{ matchCount }} strong matches found across {{ countryCount }} countries</div>
+              <button onClick="{{ goAi }}" style="position:relative; margin-top:14px; padding:10px 16px; border:none; border-radius:13px; background:rgba(255,255,255,.92); color:#3d31bd; font:700 13.5px 'Plus Jakarta Sans'; cursor:pointer; display:inline-flex; align-items:center; gap:7px;">
+                Ask Aria, your counselor
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+
+            <!-- top matches -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:0 22px; margin-bottom:14px;">
+              <span style="font-size:18px; font-weight:800; color:var(--on-surface); letter-spacing:-.3px;">Top matches</span>
+              <span onClick="{{ goExplore }}" style="font-size:13px; font-weight:600; color:var(--primary); cursor:pointer;">See all</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px; padding:0 22px;">
+              <sc-for list="{{ topMatches }}" as="u" hint-placeholder-count="3">
+                <div onClick="{{ u.open }}" style="background:var(--surface); border:1px solid var(--outline-2); border-radius:24px; overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer; animation:b-fadeup .5s both;">
+                  <div style="position:relative; height:104px; background:{{ u.grad }};">
+                    <div style="position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.28));"></div>
+                    <div style="position:absolute; top:12px; left:14px; display:flex; align-items:center; gap:7px; padding:6px 11px; border-radius:999px; background:rgba(255,255,255,.92); box-shadow:0 2px 8px rgba(0,0,0,.12);">
+                      <span style="width:7px; height:7px; border-radius:50%; background:#0e9384;"></span>
+                      <span style="font-size:12px; font-weight:800; color:#0b3b35;">{{ u.match }}% match</span>
+                    </div>
+                    <button onClick="{{ u.toggleSave }}" style="position:absolute; top:12px; right:14px; width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.12);">
+                    <span style="display:block; width:18px; height:18px;">{{ u.heart }}</span>
+                    </button>
+                    <div style="position:absolute; bottom:12px; left:14px; right:14px; color:#fff;">
+                      <div style="font-size:11px; font-weight:600; opacity:.9; letter-spacing:.4px; text-transform:uppercase;">{{ u.city }}, {{ u.country }}</div>
+                    </div>
+                  </div>
+                  <div style="padding:14px 16px 16px;">
+                    <div style="font-size:16.5px; font-weight:800; color:var(--on-surface); letter-spacing:-.3px; line-height:1.2;">{{ u.name }}</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                      <span style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:9px; background:var(--amber-container); color:var(--amber); font-size:12px; font-weight:700;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z"/></svg>
+                        {{ u.rating }}
+                      </span>
+                      <span style="font-size:13px; font-weight:600; color:var(--on-surface-2);">{{ u.tuition }}</span>
+                      <sc-if value="{{ u.scholarship }}" hint-placeholder-val="{{ true }}">
+                        <span style="padding:5px 10px; border-radius:9px; background:var(--accent-container); color:var(--on-accent-container); font-size:11.5px; font-weight:700;">Scholarship</span>
+                      </sc-if>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- recommended courses -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:0 22px; margin:28px 0 14px;">
+              <span style="font-size:18px; font-weight:800; color:var(--on-surface); letter-spacing:-.3px;">Recommended courses</span>
+            </div>
+            <div class="b-scroll" style="display:flex; gap:13px; overflow-x:auto; padding:2px 22px 6px; scroll-snap-type:x mandatory;">
+              <sc-for list="{{ recCourses }}" as="c" hint-placeholder-count="4">
+                <div onClick="{{ c.open }}" style="flex:none; width:210px; scroll-snap-align:start; background:var(--surface); border:1px solid var(--outline-2); border-radius:20px; overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer;">
+                  <div style="height:70px; background:{{ c.grad }}; display:flex; align-items:flex-end; padding:11px;">
+                    <span style="padding:4px 9px; border-radius:8px; background:rgba(255,255,255,.92); color:#28204e; font-size:10.5px; font-weight:800; letter-spacing:.3px;">{{ c.level }}</span>
+                  </div>
+                  <div style="padding:13px 14px 15px;">
+                    <div style="font-size:14.5px; font-weight:800; color:var(--on-surface); line-height:1.25;">{{ c.name }}</div>
+                    <div style="font-size:12px; color:var(--on-surface-2); margin-top:5px;">{{ c.uni }}</div>
+                    <div style="display:flex; gap:10px; margin-top:11px; font-size:12px; font-weight:600; color:var(--on-surface-2);">
+                      <span>{{ c.duration }}</span><span style="color:var(--outline);">|</span><span>{{ c.tuition }}</span>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- saved -->
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:0 22px; margin:28px 0 14px;">
+              <span style="font-size:18px; font-weight:800; color:var(--on-surface); letter-spacing:-.3px;">Saved</span>
+              <span style="font-size:13px; font-weight:600; color:var(--on-surface-3);">{{ savedCountLabel }}</span>
+            </div>
+            <div style="padding:0 22px;">
+              <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <sc-for list="{{ savedList }}" as="u" hint-placeholder-count="2">
+                    <div onClick="{{ u.open }}" style="display:flex; align-items:center; gap:13px; padding:11px; background:var(--surface); border:1px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm); cursor:pointer;">
+                      <div style="width:48px; height:48px; flex:none; border-radius:13px; background:{{ u.grad }};"></div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font-size:14.5px; font-weight:700; color:var(--on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ u.name }}</div>
+                        <div style="font-size:12px; color:var(--on-surface-2); margin-top:2px;">{{ u.city }}, {{ u.country }}</div>
+                      </div>
+                      <span style="font-size:12px; font-weight:800; color:var(--primary);">{{ u.match }}%</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noSaved }}" hint-placeholder-val="{{ true }}">
+                <div style="padding:26px; border:1.5px dashed var(--outline); border-radius:20px; text-align:center;">
+                  <div style="font-size:14px; font-weight:700; color:var(--on-surface);">No saved universities yet</div>
+                  <div style="font-size:12.5px; color:var(--on-surface-2); margin-top:4px;">Tap the heart on any match to shortlist it.</div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== ONBOARDING ===================== -->
+        <sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; display:flex; flex-direction:column;">
+
+            <!-- header -->
+            <sc-if value="{{ showOnbHeader }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:58px 24px 8px;">
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+                  <button onClick="{{ prev }}" style="width:38px; height:38px; flex:none; border-radius:12px; border:1px solid var(--outline); background:var(--surface); color:var(--on-surface); cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <div style="flex:1; height:7px; border-radius:99px; background:var(--surface-variant); overflow:hidden;">
+                    <div style="height:100%; width:{{ onbProgress }}; border-radius:99px; background:linear-gradient(90deg,#4f46e5,#7c73ff); transition:width .4s cubic-bezier(.2,.8,.2,1);"></div>
+                  </div>
+                  <span style="font-size:12.5px; font-weight:700; color:var(--on-surface-2); white-space:nowrap;">{{ stepNum }}/{{ stepTotal }}</span>
+                </div>
+                <h2 style="margin:0; font-size:24px; font-weight:800; color:var(--on-surface); letter-spacing:-.5px; line-height:1.2; text-wrap:balance;">{{ stepTitle }}</h2>
+                <p style="margin:7px 0 0; font-size:14px; color:var(--on-surface-2); line-height:1.45;">{{ stepSub }}</p>
+              </div>
+            </sc-if>
+
+            <!-- body -->
+            <div style="flex:1; padding:18px 24px 12px;">
+
+              <!-- STEP 0 — level -->
+              <sc-if value="{{ isStep0 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <sc-for list="{{ levelOpts }}" as="o" hint-placeholder-count="4">
+                    <div onClick="{{ o.choose }}" style="position:relative; display:flex; align-items:center; gap:15px; padding:17px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                      <div style="width:42px; height:42px; flex:none; border-radius:12px; background:var(--primary-container); color:var(--on-primary-container); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px;">{{ o.emoji }}</div>
+                      <div style="flex:1;">
+                        <div style="font-size:16px; font-weight:700; color:var(--on-surface);">{{ o.label }}</div>
+                        <div style="font-size:13px; color:var(--on-surface-2); margin-top:2px;">{{ o.sub }}</div>
+                      </div>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:26px; height:26px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                        <div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:18px; pointer-events:none;"></div>
+                      </sc-if>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ true }}"></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- STEP 1 — career -->
+              <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <sc-for list="{{ careerOpts }}" as="o" hint-placeholder-count="6">
+                    <div onClick="{{ o.choose }}" style="position:relative; padding:16px 14px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                      <div style="width:40px; height:40px; border-radius:12px; background:{{ o.grad }}; margin-bottom:12px;"></div>
+                      <div style="font-size:14.5px; font-weight:700; color:var(--on-surface); line-height:1.25;">{{ o.label }}</div>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+                        <div style="position:absolute; top:12px; right:12px; width:24px; height:24px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                        <div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:18px; pointer-events:none;"></div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- STEP 2 — destination -->
+              <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:11px;">
+                  <sc-for list="{{ destOpts }}" as="o" hint-placeholder-count="6">
+                    <div onClick="{{ o.choose }}" style="position:relative; display:flex; align-items:center; gap:14px; padding:16px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                      <div style="flex:1;">
+                        <div style="font-size:15.5px; font-weight:700; color:var(--on-surface);">{{ o.label }}</div>
+                        <div style="font-size:12.5px; color:var(--on-surface-2); margin-top:2px;">{{ o.sub }}</div>
+                      </div>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:24px; height:24px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                        <div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:16px; pointer-events:none;"></div>
+                      </sc-if>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ true }}"></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- STEP 3 — budget -->
+              <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:11px;">
+                  <sc-for list="{{ budgetOpts }}" as="o" hint-placeholder-count="3">
+                    <div onClick="{{ o.choose }}" style="position:relative; display:flex; align-items:center; gap:14px; padding:18px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                      <div style="flex:1;">
+                        <div style="font-size:16px; font-weight:800; color:var(--on-surface);">{{ o.label }}</div>
+                        <div style="font-size:13px; color:var(--on-surface-2); margin-top:2px;">{{ o.sub }}</div>
+                      </div>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:24px; height:24px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                        <div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:16px; pointer-events:none;"></div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                  <div onClick="{{ toggleScholarship }}" style="display:flex; align-items:center; gap:14px; padding:18px; margin-top:6px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                    <div style="flex:1;">
+                      <div style="font-size:15px; font-weight:700; color:var(--on-surface);">I need a scholarship</div>
+                      <div style="font-size:12.5px; color:var(--on-surface-2); margin-top:2px;">Prioritise funded options</div>
+                    </div>
+                    <div style="width:48px; height:28px; border-radius:99px; background:{{ scholarTrack }}; padding:3px; transition:background .25s;">
+                      <div style="width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transform:{{ scholarKnob }}; transition:transform .25s;"></div>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- STEP 4 — location -->
+              <sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:11px;">
+                  <sc-for list="{{ locOpts }}" as="o" hint-placeholder-count="3">
+                    <div onClick="{{ o.choose }}" style="position:relative; display:flex; align-items:center; gap:14px; padding:18px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; cursor:pointer; box-shadow:var(--shadow-sm);">
+                      <div style="flex:1;">
+                        <div style="font-size:16px; font-weight:700; color:var(--on-surface);">{{ o.label }}</div>
+                        <div style="font-size:13px; color:var(--on-surface-2); margin-top:2px;">{{ o.sub }}</div>
+                      </div>
+                      <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:24px; height:24px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                        <div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:16px; pointer-events:none;"></div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- STEP 5 — academic -->
+              <sc-if value="{{ isStep5 }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                  <div style="padding:20px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm);">
+                    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px;">
+                      <span style="font-size:15px; font-weight:700; color:var(--on-surface);">Current GPA</span>
+                      <span style="font-size:24px; font-weight:800; color:var(--primary);">{{ gpa }}</span>
+                    </div>
+                    <input type="range" min="2" max="4" step="0.1" value="{{ gpa }}" onInput="{{ setGpa }}" style="width:100%; accent-color:#4f46e5; height:6px; cursor:pointer;" />
+                    <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--on-surface-3); margin-top:4px;"><span>2.0</span><span>4.0</span></div>
+                  </div>
+                  <div style="padding:20px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm);">
+                    <div style="font-size:15px; font-weight:700; color:var(--on-surface); margin-bottom:13px;">English test</div>
+                    <div style="display:flex; gap:9px;">
+                      <sc-for list="{{ englishOpts }}" as="o" hint-placeholder-count="3">
+                        <div onClick="{{ o.choose }}" style="position:relative; flex:1; text-align:center; padding:13px 6px; border-radius:13px; border:1.5px solid var(--outline-2); background:var(--surface-2); color:var(--on-surface); font-size:14px; font-weight:700; cursor:pointer;">
+                          {{ o.id }}
+                          <sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; inset:0; border:2px solid var(--primary); border-radius:13px; background:rgba(79,70,229,.08); pointer-events:none;"></div></sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- STEP 6 — building / ready -->
+              <sc-if value="{{ isStep6 }}" hint-placeholder-val="{{ false }}">
+                <div style="min-height:560px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 10px;">
+                  <sc-if value="{{ building }}" hint-placeholder-val="{{ true }}">
+                    <div style="position:relative; margin-bottom:34px;">
+                      <div style="position:absolute; inset:-16px; border-radius:50%; background:var(--primary-container); animation:b-pulse 1.8s ease-in-out infinite;"></div>
+                      <div style="position:relative; width:84px; height:84px; border:4px solid var(--surface-variant); border-top-color:var(--primary); border-radius:50%; animation:b-spin .9s linear infinite;"></div>
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="var(--primary)" style="position:absolute; top:27px; left:27px; animation:b-sparkle 2s ease-in-out infinite;"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg>
+                    </div>
+                    <div style="font-size:21px; font-weight:800; color:var(--on-surface); letter-spacing:-.4px;">Finding your best universities…</div>
+                    <div style="font-size:14px; color:var(--on-surface-2); margin-top:8px; max-width:260px;">Aria is matching your profile against thousands of programmes worldwide.</div>
+                    <div style="width:200px; height:7px; border-radius:99px; background:var(--surface-variant); overflow:hidden; margin-top:26px;"><div style="height:100%; background:linear-gradient(90deg,#4f46e5,#7c73ff); animation:b-bar 2.6s ease forwards;"></div></div>
+                  </sc-if>
+                  <sc-if value="{{ profileReady }}" hint-placeholder-val="{{ false }}">
+                    <div style="animation:b-pop .6s cubic-bezier(.2,.8,.2,1);">
+                      <div style="width:96px; height:96px; margin:0 auto 28px; border-radius:30px; background:linear-gradient(135deg,#0e9384,#3fd9c4); display:flex; align-items:center; justify-content:center; box-shadow:0 16px 34px rgba(14,147,132,.34);">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>
+                      </div>
+                      <div style="font-size:25px; font-weight:800; color:var(--on-surface); letter-spacing:-.5px;">Your profile is ready</div>
+                      <div style="font-size:14.5px; color:var(--on-surface-2); margin-top:10px; max-width:280px;">We found {{ matchCount }} strong matches across {{ countryCount }} countries, tuned to your goals.</div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+            </div>
+
+            <!-- footer -->
+            <div style="position:sticky; bottom:0; padding:14px 24px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(244,243,251,0),var(--bg) 32%);">
+              <sc-if value="{{ isStep6 }}" hint-placeholder-val="{{ false }}">
+                <sc-if value="{{ profileReady }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ goRecommendations }}" style="width:100%; padding:17px; border:none; border-radius:18px; background:var(--primary); color:var(--on-primary); font:700 16px 'Plus Jakarta Sans'; cursor:pointer; box-shadow:0 8px 22px rgba(79,70,229,.32); display:flex; align-items:center; justify-content:center; gap:8px;">
+                    View recommendations
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </button>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ showOnbHeader }}" hint-placeholder-val="{{ true }}">
+                <sc-if value="{{ canContinue }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ next }}" style="width:100%; padding:17px; border:none; border-radius:18px; background:var(--primary); color:var(--on-primary); font:700 16px 'Plus Jakarta Sans'; cursor:pointer; box-shadow:0 8px 22px rgba(79,70,229,.32);">{{ continueLabel }}</button>
+                </sc-if>
+                <sc-if value="{{ canContinue }}" hint-placeholder-val="{{ false }}">
+                  <button disabled style="width:100%; padding:17px; border:none; border-radius:18px; background:var(--surface-variant); color:var(--on-surface-3); font:700 16px 'Plus Jakarta Sans'; cursor:not-allowed;">Continue</button>
+                </sc-if>
+              </sc-if>
+            </div>
+
+          </div>
+        </sc-if>
+
+        <!-- ===================== LISTING ===================== -->
+        <sc-if value="{{ isListing }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; padding:58px 0 120px; animation:b-screen .4s ease;">
+            <div style="padding:0 22px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <h2 style="margin:0; font-size:26px; font-weight:800; color:var(--on-surface); letter-spacing:-.5px;">Explore</h2>
+                <div style="display:flex; gap:6px; background:var(--surface-variant); padding:4px; border-radius:12px;">
+                  <button onClick="{{ setListView }}" style="width:34px; height:30px; border:none; border-radius:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; background:{{ listBtnBg }}; color:{{ listBtnFg }};">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                  </button>
+                  <button onClick="{{ setGridView }}" style="width:34px; height:30px; border:none; border-radius:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; background:{{ gridBtnBg }}; color:{{ gridBtnFg }};">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  </button>
+                </div>
+              </div>
+              <!-- search (UI only) -->
+              <div style="display:flex; align-items:center; gap:10px; padding:14px 16px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; box-shadow:var(--shadow-sm); margin-bottom:14px;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--on-surface-3)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <span style="font-size:14.5px; color:var(--on-surface-3);">Search universities, courses…</span>
+              </div>
+            </div>
+            <!-- filter chips -->
+            <div class="b-scroll" style="display:flex; gap:9px; overflow-x:auto; padding:2px 22px 14px;">
+              <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+                <button onClick="{{ f.choose }}" style="flex:none; padding:9px 16px; border-radius:999px; border:1.5px solid {{ f.chipBorder }}; background:{{ f.chipBg }}; color:{{ f.chipFg }}; font:600 13px 'Plus Jakarta Sans'; cursor:pointer; white-space:nowrap;">{{ f.label }}</button>
+              </sc-for>
+            </div>
+            <div style="padding:0 22px 12px; font-size:13px; font-weight:600; color:var(--on-surface-3);">{{ resultLabel }}</div>
+
+            <!-- list view -->
+            <sc-if value="{{ isListView }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex; flex-direction:column; gap:13px; padding:0 22px;">
+                <sc-for list="{{ filteredUnis }}" as="u" hint-placeholder-count="5">
+                  <div onClick="{{ u.open }}" style="display:flex; gap:14px; padding:13px; background:var(--surface); border:1px solid var(--outline-2); border-radius:20px; box-shadow:var(--shadow-sm); cursor:pointer; animation:b-fadeup .45s both;">
+                    <div style="position:relative; width:74px; height:90px; flex:none; border-radius:15px; background:{{ u.grad }}; overflow:hidden;">
+                      <button onClick="{{ u.toggleSave }}" style="position:absolute; top:6px; right:6px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;"><span style="display:block; width:14px; height:14px;">{{ u.heart }}</span></button>
+                    </div>
+                    <div style="flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center;">
+                      <div style="display:flex; align-items:center; gap:7px; margin-bottom:5px;">
+                        <span style="padding:3px 8px; border-radius:7px; background:var(--accent-container); color:var(--on-accent-container); font-size:11px; font-weight:800;">{{ u.match }}% match</span>
+                        <span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:700; color:var(--amber);"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z"/></svg>{{ u.rating }}</span>
+                      </div>
+                      <div style="font-size:15.5px; font-weight:800; color:var(--on-surface); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ u.name }}</div>
+                      <div style="font-size:12.5px; color:var(--on-surface-2); margin-top:3px;">{{ u.city }}, {{ u.country }}</div>
+                      <div style="font-size:13px; font-weight:600; color:var(--on-surface); margin-top:6px;">{{ u.tuition }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- grid view -->
+            <sc-if value="{{ isGridView }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:13px; padding:0 22px;">
+                <sc-for list="{{ filteredUnis }}" as="u" hint-placeholder-count="6">
+                  <div onClick="{{ u.open }}" style="background:var(--surface); border:1px solid var(--outline-2); border-radius:18px; overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer; animation:b-fadeup .45s both;">
+                    <div style="position:relative; height:80px; background:{{ u.grad }};">
+                      <span style="position:absolute; top:8px; left:8px; padding:3px 7px; border-radius:7px; background:rgba(255,255,255,.92); color:#0b3b35; font-size:10.5px; font-weight:800;">{{ u.match }}%</span>
+                      <button onClick="{{ u.toggleSave }}" style="position:absolute; top:7px; right:7px; width:25px; height:25px; border-radius:50%; border:none; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;"><span style="display:block; width:13px; height:13px;">{{ u.heart }}</span></button>
+                    </div>
+                    <div style="padding:11px 12px 13px;">
+                      <div style="font-size:13.5px; font-weight:800; color:var(--on-surface); line-height:1.2;">{{ u.name }}</div>
+                      <div style="font-size:11.5px; color:var(--on-surface-2); margin-top:4px;">{{ u.city }}, {{ u.country }}</div>
+                      <div style="font-size:12.5px; font-weight:700; color:var(--on-surface); margin-top:7px;">{{ u.tuition }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ===================== DETAIL ===================== -->
+        <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; padding-bottom:118px; animation:b-screen .4s ease;">
+            <!-- hero -->
+            <div style="position:relative; height:236px; background:{{ detail.grad }};">
+              <div style="position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.42) 100%);"></div>
+              <button onClick="{{ goExplore }}" style="position:absolute; top:54px; left:18px; width:40px; height:40px; border-radius:13px; border:none; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.18);">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1a1924" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <button onClick="{{ detail.toggleSave }}" style="position:absolute; top:54px; right:18px; width:40px; height:40px; border-radius:13px; border:none; background:rgba(255,255,255,.92); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.18);"><span style="display:block; width:19px; height:19px;">{{ detail.heart }}</span></button>
+              <div style="position:absolute; bottom:18px; left:22px; right:22px; color:#fff;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">
+                  <span style="display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.95); color:#0b3b35; font-size:12px; font-weight:800;"><span style="width:7px; height:7px; border-radius:50%; background:#0e9384;"></span>{{ detail.match }}% match</span>
+                  <span style="display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:999px; background:rgba(0,0,0,.32); font-size:12px; font-weight:700;"><svg width="12" height="12" viewBox="0 0 24 24" fill="#f0b440"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z"/></svg>{{ detail.rating }}</span>
+                </div>
+                <div style="font-size:25px; font-weight:800; letter-spacing:-.5px; line-height:1.15;">{{ detail.name }}</div>
+                <div style="font-size:13.5px; opacity:.92; margin-top:4px; font-weight:500;">{{ detail.city }}, {{ detail.country }}</div>
+              </div>
+            </div>
+
+            <div style="padding:20px 22px 0; display:flex; flex-direction:column; gap:20px;">
+              <!-- overview -->
+              <div>
+                <div style="font-size:17px; font-weight:800; color:var(--on-surface); margin-bottom:8px;">Overview</div>
+                <p style="margin:0; font-size:14.5px; line-height:1.55; color:var(--on-surface-2);">{{ detail.blurb }}</p>
+              </div>
+
+              <!-- why this matches you -->
+              <div style="position:relative; padding:18px; border-radius:20px; background:var(--primary-container); overflow:hidden;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg>
+                  <span style="font-size:13.5px; font-weight:800; color:var(--on-primary-container);">Why this matches you</span>
+                </div>
+                <p style="margin:0; font-size:14px; line-height:1.5; color:var(--on-primary-container);">{{ detail.why }}</p>
+              </div>
+
+              <!-- tuition card -->
+              <div style="display:flex; gap:12px;">
+                <div style="flex:1; padding:16px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm);">
+                  <div style="font-size:12px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.5px;">Tuition</div>
+                  <div style="font-size:20px; font-weight:800; color:var(--on-surface); margin-top:6px;">{{ detail.tuition }}</div>
+                </div>
+                <div style="flex:1; padding:16px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm);">
+                  <div style="font-size:12px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.5px;">Rating</div>
+                  <div style="font-size:20px; font-weight:800; color:var(--on-surface); margin-top:6px;">{{ detail.rating }} / 5</div>
+                </div>
+              </div>
+
+              <!-- scholarship -->
+              <sc-if value="{{ detail.scholarship }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; align-items:center; gap:13px; padding:16px; border-radius:18px; background:var(--accent-container);">
+                  <div style="width:42px; height:42px; flex:none; border-radius:12px; background:var(--accent); display:flex; align-items:center; justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M21 10v5"/><path d="M7 9.5V14c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/></svg></div>
+                  <div>
+                    <div style="font-size:14.5px; font-weight:800; color:var(--on-accent-container);">Scholarships available</div>
+                    <div style="font-size:12.5px; color:var(--on-accent-container); opacity:.85; margin-top:2px;">Merit & need-based funding for international students.</div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- courses -->
+              <div>
+                <div style="font-size:17px; font-weight:800; color:var(--on-surface); margin-bottom:12px;">Courses</div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <sc-for list="{{ detailCourses }}" as="c" hint-placeholder-count="2">
+                    <div style="display:flex; align-items:center; gap:13px; padding:14px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; box-shadow:var(--shadow-sm);">
+                      <div style="width:46px; height:46px; flex:none; border-radius:13px; background:{{ c.grad }};"></div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font-size:14.5px; font-weight:700; color:var(--on-surface);">{{ c.name }}</div>
+                        <div style="font-size:12px; color:var(--on-surface-2); margin-top:3px;">{{ c.level }} · {{ c.duration }} · {{ c.tuition }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <!-- requirements -->
+              <div>
+                <div style="font-size:17px; font-weight:800; color:var(--on-surface); margin-bottom:12px;">Admission requirements</div>
+                <div style="background:var(--surface); border:1.5px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm); overflow:hidden;">
+                  <sc-for list="{{ detail.requirements }}" as="r" hint-placeholder-count="4">
+                    <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--outline-2);">
+                      <div style="width:22px; height:22px; flex:none; border-radius:7px; background:var(--primary-container); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--on-primary-container)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+                      <span style="font-size:13.5px; font-weight:600; color:var(--on-surface);">{{ r }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <!-- actions -->
+              <div style="display:flex; gap:12px; padding-top:2px;">
+                <button onClick="{{ detail.toggleSave }}" style="flex:1; padding:15px; border:1.5px solid var(--outline); border-radius:16px; background:var(--surface); color:var(--on-surface); font:700 14.5px 'Plus Jakarta Sans'; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;"><span style="display:block; width:17px; height:17px;">{{ detail.heart }}</span>{{ detailSaveLabel }}</button>
+                <button onClick="{{ goCompareFromDetail }}" style="flex:1; padding:15px; border:none; border-radius:16px; background:var(--primary); color:var(--on-primary); font:700 14.5px 'Plus Jakarta Sans'; cursor:pointer;">Compare courses</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== COMPARE ===================== -->
+        <sc-if value="{{ isCompare }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; padding:58px 0 120px; animation:b-screen .4s ease;">
+            <div style="padding:0 22px 4px;">
+              <h2 style="margin:0; font-size:26px; font-weight:800; color:var(--on-surface); letter-spacing:-.5px;">Compare</h2>
+              <p style="margin:6px 0 0; font-size:13.5px; color:var(--on-surface-2);">Pick up to 3 courses to compare side by side.</p>
+            </div>
+            <!-- course picker -->
+            <div class="b-scroll" style="display:flex; gap:9px; overflow-x:auto; padding:14px 22px 16px;">
+              <sc-for list="{{ courseChips }}" as="c" hint-placeholder-count="5">
+                <button onClick="{{ c.toggle }}" style="flex:none; padding:10px 14px; border-radius:13px; border:1.5px solid {{ c.chipBorder }}; background:{{ c.chipBg }}; cursor:pointer; text-align:left; min-width:140px;">
+                  <div style="font-size:12.5px; font-weight:700; color:{{ c.chipFg }}; line-height:1.2;">{{ c.name }}</div>
+                  <div style="font-size:11px; color:{{ c.chipSub }}; margin-top:3px;">{{ c.uni }}</div>
+                </button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ compareEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="margin:20px 22px; padding:40px 24px; border:1.5px dashed var(--outline); border-radius:20px; text-align:center;">
+                <div style="font-size:15px; font-weight:700; color:var(--on-surface);">Nothing to compare yet</div>
+                <div style="font-size:13px; color:var(--on-surface-2); margin-top:5px;">Tap courses above to add them.</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ compareEmpty }}" hint-placeholder-val="{{ true }}"></sc-if>
+
+            <!-- comparison table -->
+            <div class="b-scroll" style="overflow-x:auto; padding:0 22px 6px;">
+              <div style="display:flex; gap:12px; width:max-content;">
+                <!-- labels column -->
+                <div style="flex:none; width:92px; position:sticky; left:0; z-index:2; background:var(--bg);">
+                  <div style="height:108px;"></div>
+                  <div style="height:60px; display:flex; align-items:center; font-size:11.5px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.4px;">Tuition</div>
+                  <div style="height:60px; display:flex; align-items:center; font-size:11.5px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.4px;">Duration</div>
+                  <div style="height:104px; display:flex; align-items:center; font-size:11.5px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.4px;">Entry req.</div>
+                  <div style="height:92px; display:flex; align-items:center; font-size:11.5px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.4px;">Careers</div>
+                  <div style="height:60px; display:flex; align-items:center; font-size:11.5px; font-weight:700; color:var(--on-surface-3); text-transform:uppercase; letter-spacing:.4px;">Funding</div>
+                </div>
+                <sc-for list="{{ compareCols }}" as="c" hint-placeholder-count="2">
+                  <div style="flex:none; width:184px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:20px; overflow:hidden; box-shadow:var(--shadow-sm);">
+                    <div style="position:relative; height:108px; background:{{ c.grad }}; padding:14px;">
+                      <button onClick="{{ c.remove }}" style="position:absolute; top:9px; right:9px; width:24px; height:24px; border-radius:50%; border:none; background:rgba(255,255,255,.9); cursor:pointer; display:flex; align-items:center; justify-content:center; color:#333;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                      <div style="position:absolute; bottom:12px; left:14px; right:14px; color:#fff;">
+                        <div style="font-size:14px; font-weight:800; line-height:1.2;">{{ c.name }}</div>
+                        <div style="font-size:11px; opacity:.9; margin-top:3px;">{{ c.uni }}</div>
+                      </div>
+                    </div>
+                    <div style="height:60px; display:flex; align-items:center; padding:0 14px; font-size:15px; font-weight:800; color:var(--on-surface); border-top:1px solid var(--outline-2);">{{ c.tuition }}</div>
+                    <div style="height:60px; display:flex; align-items:center; padding:0 14px; font-size:14px; font-weight:600; color:var(--on-surface); border-top:1px solid var(--outline-2);">{{ c.duration }}</div>
+                    <div style="height:104px; display:flex; align-items:center; padding:0 14px; font-size:12.5px; line-height:1.4; color:var(--on-surface-2); border-top:1px solid var(--outline-2);">{{ c.entry }}</div>
+                    <div style="height:92px; display:flex; align-items:center; padding:0 14px; font-size:12.5px; line-height:1.4; color:var(--on-surface-2); border-top:1px solid var(--outline-2);">{{ c.career }}</div>
+                    <div style="height:60px; display:flex; align-items:center; padding:0 14px; font-size:12.5px; font-weight:700; color:var(--accent); border-top:1px solid var(--outline-2);">{{ c.scholarship }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== AI COUNSELOR ===================== -->
+        <sc-if value="{{ isAi }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; display:flex; flex-direction:column;">
+            <!-- header -->
+            <div style="position:sticky; top:0; z-index:10; padding:54px 22px 16px; background:linear-gradient(160deg,#5b52f0,#4f46e5); border-radius:0 0 26px 26px; box-shadow:0 8px 22px rgba(79,70,229,.22);">
+              <div style="display:flex; align-items:center; gap:13px;">
+                <div style="position:relative; width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); display:flex; align-items:center; justify-content:center;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg>
+                  <span style="position:absolute; bottom:-1px; right:-1px; width:13px; height:13px; border-radius:50%; background:#5fe3cf; border:2.5px solid #4f46e5;"></span>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:18px; font-weight:800; color:#fff;">Aria</div>
+                  <div style="font-size:12px; color:rgba(255,255,255,.82);">AI counselor · always online</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- messages -->
+            <div style="flex:1; padding:20px 18px 8px; display:flex; flex-direction:column; gap:14px;">
+              <sc-for list="{{ aiMsgs }}" as="m" hint-placeholder-count="2">
+                <sc-if value="{{ m.ai }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex; gap:9px; align-items:flex-end; max-width:84%; animation:b-pop .4s ease;">
+                    <div style="width:28px; height:28px; flex:none; border-radius:9px; background:linear-gradient(135deg,#5b52f0,#4f46e5); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg></div>
+                    <div style="padding:13px 15px; background:var(--surface); border:1px solid var(--outline-2); border-radius:18px 18px 18px 5px; font-size:14px; line-height:1.5; color:var(--on-surface); box-shadow:var(--shadow-sm);">{{ m.text }}</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.me }}" hint-placeholder-val="{{ false }}">
+                  <div style="align-self:flex-end; max-width:82%; padding:13px 15px; background:var(--primary); color:var(--on-primary); border-radius:18px 18px 5px 18px; font-size:14px; line-height:1.5; box-shadow:0 4px 14px rgba(79,70,229,.22); animation:b-pop .4s ease;">{{ m.text }}</div>
+                </sc-if>
+              </sc-for>
+              <sc-if value="{{ aiTyping }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; gap:9px; align-items:flex-end;">
+                  <div style="width:28px; height:28px; flex:none; border-radius:9px; background:linear-gradient(135deg,#5b52f0,#4f46e5); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg></div>
+                  <div style="padding:15px 16px; background:var(--surface); border:1px solid var(--outline-2); border-radius:18px 18px 18px 5px; display:flex; gap:5px; box-shadow:var(--shadow-sm);">
+                    <span style="width:7px; height:7px; border-radius:50%; background:var(--on-surface-3); animation:b-dot 1.2s infinite;"></span>
+                    <span style="width:7px; height:7px; border-radius:50%; background:var(--on-surface-3); animation:b-dot 1.2s .2s infinite;"></span>
+                    <span style="width:7px; height:7px; border-radius:50%; background:var(--on-surface-3); animation:b-dot 1.2s .4s infinite;"></span>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <!-- input area -->
+            <div style="position:sticky; bottom:0; background:var(--bg); padding-top:6px;">
+              <div class="b-scroll" style="display:flex; gap:8px; overflow-x:auto; padding:4px 18px 10px;">
+                <sc-for list="{{ promptChips }}" as="p" hint-placeholder-count="3">
+                  <button onClick="{{ p.send }}" style="flex:none; padding:9px 14px; border-radius:999px; border:1.5px solid var(--outline); background:var(--surface); color:var(--on-surface); font:600 12.5px 'Plus Jakarta Sans'; cursor:pointer; white-space:nowrap;">{{ p.text }}</button>
+                </sc-for>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; padding:8px 18px 24px;">
+                <input value="{{ draft }}" onInput="{{ setDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Ask Aria anything…" style="flex:1; padding:14px 16px; border:1.5px solid var(--outline); border-radius:16px; background:var(--surface); color:var(--on-surface); font:500 14.5px 'Plus Jakarta Sans'; outline:none;" />
+                <button onClick="{{ sendDraft }}" style="width:48px; height:48px; flex:none; border:none; border-radius:15px; background:var(--primary); color:var(--on-primary); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(79,70,229,.3);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== PROFILE ===================== -->
+        <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; padding:58px 0 120px; animation:b-screen .4s ease;">
+            <!-- header -->
+            <div style="padding:0 22px 22px; display:flex; align-items:center; gap:15px;">
+              <div style="width:62px; height:62px; flex:none; border-radius:20px; background:linear-gradient(135deg,#4f46e5,#8b82ff); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:22px; box-shadow:0 8px 20px rgba(79,70,229,.28);">{{ userInitials }}</div>
+              <div style="flex:1;">
+                <div style="font-size:21px; font-weight:800; color:var(--on-surface); letter-spacing:-.3px;">{{ profileName }}</div>
+                <div style="font-size:13px; color:var(--on-surface-2); margin-top:2px;">{{ profileEmail }}</div>
+              </div>
+            </div>
+
+            <!-- preferences -->
+            <div style="padding:0 22px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <span style="font-size:17px; font-weight:800; color:var(--on-surface);">Your preferences</span>
+                <button onClick="{{ editProfile }}" style="display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border:1.5px solid var(--outline); border-radius:12px; background:var(--surface); color:var(--primary); font:700 12.5px 'Plus Jakarta Sans'; cursor:pointer;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Edit
+                </button>
+              </div>
+              <div style="background:var(--surface); border:1.5px solid var(--outline-2); border-radius:20px; box-shadow:var(--shadow-sm); overflow:hidden;">
+                <sc-for list="{{ profileRows }}" as="row" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:15px 17px; border-bottom:1px solid var(--outline-2);">
+                    <span style="font-size:13.5px; font-weight:600; color:var(--on-surface-2); flex:none;">{{ row.k }}</span>
+                    <span style="font-size:13.5px; font-weight:700; color:var(--on-surface); text-align:right;">{{ row.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- saved universities -->
+            <div style="padding:0 22px; margin-top:26px;">
+              <div style="font-size:17px; font-weight:800; color:var(--on-surface); margin-bottom:12px;">Saved universities</div>
+              <sc-if value="{{ hasSavedProfile }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <sc-for list="{{ savedProfileUnis }}" as="u" hint-placeholder-count="2">
+                    <div onClick="{{ u.open }}" style="display:flex; align-items:center; gap:13px; padding:11px; background:var(--surface); border:1px solid var(--outline-2); border-radius:18px; box-shadow:var(--shadow-sm); cursor:pointer;">
+                      <div style="width:48px; height:48px; flex:none; border-radius:13px; background:{{ u.grad }};"></div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font-size:14.5px; font-weight:700; color:var(--on-surface); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ u.name }}</div>
+                        <div style="font-size:12px; color:var(--on-surface-2); margin-top:2px;">{{ u.city }}, {{ u.country }}</div>
+                      </div>
+                      <button onClick="{{ u.toggleSave }}" style="width:32px; height:32px; border:none; border-radius:50%; background:var(--surface-variant); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;"><span style="display:block; width:16px; height:16px;">{{ u.heart }}</span></button>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ hasSavedProfile }}" hint-placeholder-val="{{ false }}"></sc-if>
+            </div>
+
+            <!-- saved courses -->
+            <div style="padding:0 22px; margin-top:26px;">
+              <div style="font-size:17px; font-weight:800; color:var(--on-surface); margin-bottom:12px;">Saved courses</div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <sc-for list="{{ savedProfileCourses }}" as="c" hint-placeholder-count="2">
+                  <div onClick="{{ c.open }}" style="display:flex; align-items:center; gap:13px; padding:13px; background:var(--surface); border:1.5px solid var(--outline-2); border-radius:16px; box-shadow:var(--shadow-sm); cursor:pointer;">
+                    <div style="width:44px; height:44px; flex:none; border-radius:12px; background:{{ c.grad }};"></div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-size:14px; font-weight:700; color:var(--on-surface);">{{ c.name }}</div>
+                      <div style="font-size:12px; color:var(--on-surface-2); margin-top:3px;">{{ c.uni }} · {{ c.duration }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- logout -->
+            <div style="padding:30px 22px 0;">
+              <button onClick="{{ logout }}" style="width:100%; padding:15px; border:1.5px solid var(--outline); border-radius:16px; background:var(--surface); color:#e0457b; font:700 14.5px 'Plus Jakarta Sans'; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                Log out
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===================== LOGIN ===================== -->
+        <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+          <div style="min-height:100%; padding:54px 26px 36px; display:flex; flex-direction:column; animation:b-screen .4s ease;">
+            <button onClick="{{ backToLanding }}" style="width:40px; height:40px; flex:none; border-radius:13px; border:1px solid var(--outline); background:var(--surface); color:var(--on-surface); cursor:pointer; display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+
+            <div style="width:56px; height:56px; border-radius:17px; background:linear-gradient(135deg,#5b52f0,#4f46e5); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 24px rgba(79,70,229,.3); margin-bottom:20px;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2l2.5 6.4 6.8.3-5.3 4.3 1.8 6.6L12 16.4 6.2 19.8 8 13.2 2.7 8.9l6.8-.3z"/></svg>
+            </div>
+            <h2 style="margin:0; font-size:27px; font-weight:800; color:var(--on-surface); letter-spacing:-.6px;">{{ authTitle }}</h2>
+            <p style="margin:8px 0 22px; font-size:14.5px; color:var(--on-surface-2); line-height:1.45;">{{ authSub }}</p>
+
+            <!-- tabs -->
+            <div style="display:flex; gap:5px; padding:5px; background:var(--surface-variant); border-radius:14px; margin-bottom:22px;">
+              <button onClick="{{ setSignin }}" style="flex:1; padding:11px; border:none; border-radius:10px; cursor:pointer; font:700 14px 'Plus Jakarta Sans'; background:{{ signinTab.bg }}; color:{{ signinTab.fg }}; box-shadow:{{ signinTab.sh }};">Sign in</button>
+              <button onClick="{{ setSignup }}" style="flex:1; padding:11px; border:none; border-radius:10px; cursor:pointer; font:700 14px 'Plus Jakarta Sans'; background:{{ signupTab.bg }}; color:{{ signupTab.fg }}; box-shadow:{{ signupTab.sh }};">Sign up</button>
+            </div>
+
+            <!-- social -->
+            <div style="display:flex; flex-direction:column; gap:11px;">
+              <button onClick="{{ authNext }}" style="position:relative; width:100%; padding:15px; border:none; border-radius:15px; background:var(--on-surface); color:var(--surface); font:700 15px 'Plus Jakarta Sans'; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" style="position:absolute; left:18px;"><path d="M17.05 12.04c-.03-2.6 2.13-3.85 2.22-3.91-1.21-1.77-3.1-2.01-3.77-2.04-1.6-.16-3.13.94-3.94.94-.81 0-2.07-.92-3.4-.9-1.75.03-3.36 1.02-4.26 2.58-1.82 3.16-.47 7.83 1.3 10.39.86 1.25 1.89 2.66 3.24 2.61 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.02 2.29-1.28 3.15-2.54.99-1.46 1.4-2.87 1.42-2.94-.03-.01-2.73-1.05-2.76-4.16zM14.69 4.93c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.56-.66.77-1.24 2-1.08 3.18 1.15.09 2.32-.59 3.03-1.46z"/></svg>
+                Continue with Apple
+              </button>
+              <button onClick="{{ authNext }}" style="position:relative; width:100%; padding:15px; border:1.5px solid var(--outline); border-radius:15px; background:var(--surface); color:var(--on-surface); font:700 15px 'Plus Jakarta Sans'; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                <svg width="19" height="19" viewBox="0 0 48 48" style="position:absolute; left:18px;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 33.4 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.5-5.2l-6.2-5.3C29.2 35 26.7 36 24 36c-5.2 0-9.6-2.6-11.3-7l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.3C40.9 36.4 44 30.8 44 24c0-1.3-.1-2.5-.4-3.5z"/></svg>
+                Continue with Google
+              </button>
+              <button onClick="{{ authNext }}" style="position:relative; width:100%; padding:15px; border:none; border-radius:15px; background:#1877F2; color:#fff; font:700 15px 'Plus Jakarta Sans'; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff" style="position:absolute; left:18px;"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+                Continue with Facebook
+              </button>
+            </div>
+
+            <!-- divider -->
+            <div style="display:flex; align-items:center; gap:14px; margin:22px 0;">
+              <div style="flex:1; height:1px; background:var(--outline);"></div>
+              <span style="font-size:12.5px; font-weight:600; color:var(--on-surface-3);">or with email</span>
+              <div style="flex:1; height:1px; background:var(--outline);"></div>
+            </div>
+
+            <!-- email/password -->
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--on-surface-2); margin-bottom:7px;">Email</label>
+                <input value="{{ email }}" onInput="{{ setEmail }}" type="email" placeholder="you@email.com" style="width:100%; padding:15px 16px; border:1.5px solid var(--outline); border-radius:14px; background:var(--surface); color:var(--on-surface); font:500 14.5px 'Plus Jakarta Sans'; outline:none;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:12.5px; font-weight:700; color:var(--on-surface-2); margin-bottom:7px;">Password</label>
+                <input value="{{ pw }}" onInput="{{ setPw }}" type="password" placeholder="••••••••" style="width:100%; padding:15px 16px; border:1.5px solid var(--outline); border-radius:14px; background:var(--surface); color:var(--on-surface); font:500 14.5px 'Plus Jakarta Sans'; outline:none;" />
+              </div>
+              <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+                <div style="text-align:right;"><span style="font-size:12.5px; font-weight:700; color:var(--primary); cursor:pointer;">Forgot password?</span></div>
+              </sc-if>
+            </div>
+
+            <!-- primary -->
+            <sc-if value="{{ canAuth }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ authNext }}" style="width:100%; margin-top:18px; padding:17px; border:none; border-radius:16px; background:var(--primary); color:var(--on-primary); font:700 16px 'Plus Jakarta Sans'; cursor:pointer; box-shadow:0 8px 22px rgba(79,70,229,.3);">{{ authBtnLabel }}</button>
+            </sc-if>
+            <sc-if value="{{ canAuth }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ authNext }}" style="width:100%; margin-top:18px; padding:17px; border:none; border-radius:16px; background:var(--surface-variant); color:var(--on-surface-3); font:700 16px 'Plus Jakarta Sans'; cursor:pointer;">{{ authBtnLabel }}</button>
+            </sc-if>
+
+            <p style="margin:18px 0 0; font-size:12px; line-height:1.5; color:var(--on-surface-3); text-align:center;">By continuing you agree to Beacon's <span style="color:var(--on-surface-2); font-weight:700;">Terms</span> &amp; <span style="color:var(--on-surface-2); font-weight:700;">Privacy Policy</span>.</p>
+          </div>
+        </sc-if>
+
+        <!--MORE-->
+
+      </div>
+
+      <!-- ===================== BOTTOM NAV ===================== -->
+      <sc-if value="{{ showNav }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; left:0; right:0; bottom:0; z-index:70; padding:9px 14px 26px; background:var(--surface); border-top:1px solid var(--outline-2); box-shadow:0 -6px 22px rgba(20,18,45,.07); display:flex; justify-content:space-around;">
+          <button onClick="{{ goHome }}" style="background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; color:{{ tabHome }};">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span style="font-size:10.5px; font-weight:700;">Home</span>
+          </button>
+          <button onClick="{{ goExplore }}" style="background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; color:{{ tabExplore }};">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <span style="font-size:10.5px; font-weight:700;">Explore</span>
+          </button>
+          <button onClick="{{ goCompare }}" style="background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; color:{{ tabCompare }};">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="11" rx="1.5"/></svg>
+            <span style="font-size:10.5px; font-weight:700;">Compare</span>
+          </button>
+          <button onClick="{{ goAi }}" style="background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; color:{{ tabAi }};">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z"/></svg>
+            <span style="font-size:10.5px; font-weight:700;">Aria</span>
+          </button>
+          <button onClick="{{ goProfile }}" style="background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; color:{{ tabProfile }};">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+            <span style="font-size:10.5px; font-weight:700;">Profile</span>
+          </button>
+        </div>
+      </sc-if>
+
+      <!-- home indicator -->
+      <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; border-radius:99px; background:var(--home-ind); z-index:95; pointer-events:none;"></div>
+
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:480,&quot;height&quot;:924}}">
+class Component extends DCLogic {
+  state = {
+    theme: 'light',
+    screen: 'splash',
+    onbStep: 0,
+    building: false,
+    profileReady: false,
+    listView: 'list',
+    activeFilter: 'all',
+    detailId: 'utoronto',
+    compareIds: ['cs-tor', 'ds-imp', 'cs-nus'],
+    saved: ['eth', 'nus'],
+    aiTyping: false,
+    draft: '',
+    email: '', pw: '', authMode: 'signin',
+    aiMsgs: [
+      { role: 'ai', text: "Hi, I'm Aria, your AI counselor. I've reviewed your profile and lined up some strong options. What would you like to explore first?" }
+    ],
+    profile: {
+      level: 'masters', interests: ['cs'], destination: 'usa',
+      budget: 'medium', scholarship: true, location: 'big',
+      gpa: 3.4, english: 'IELTS'
+    }
+  };
+
+  // ---------- static option data ----------
+  h = React.createElement;
+  heartEl(on) {
+    return this.h('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: on ? '#e0457b' : 'none', stroke: on ? 'none' : '#7a7889', strokeWidth: on ? 0 : 2 },
+      this.h('path', { d: on
+        ? 'M12 21s-7.5-4.6-10-9.2C.6 9 1.7 5.5 5 5.1c2-.2 3.4 1 4 2 .6-1 2-2.2 4-2 3.3.3 4.4 3.9 3 6.7C19.5 16.4 12 21 12 21z'
+        : 'M12 20.5s-7-4.3-9.3-8.6C1.3 9.2 2.3 6 5.2 5.7c1.9-.2 3.2 1 3.8 1.9.6-.9 1.9-2.1 3.8-1.9 2.9.3 3.9 3.5 2.5 6.2C19 16.2 12 20.5 12 20.5z' }));
+  }
+  iconEl(kind) {
+    const h = this.h;
+    if (kind === 'compare') return h('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M3 6h7M3 12h7M3 18h7' }), h('path', { d: 'M14 8l3-3 3 3M17 5v14' }));
+    if (kind === 'course') return h('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M2 6l10-3 10 3-10 3z' }), h('path', { d: 'M6 9v5c0 1.5 2.7 3 6 3s6-1.5 6-3V9' }));
+    return h('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'currentColor' }, h('path', { d: 'M12 2.4l2 5.2 5.2 2-5.2 2-2 5.2-2-5.2-5.2-2 5.2-2z' }));
+  }
+
+  levels = [
+    { id: 'undergraduate', label: 'Undergraduate', sub: "Bachelor's degree", emoji: '1' },
+    { id: 'masters', label: 'Masters', sub: "Master's degree", emoji: '2' },
+    { id: 'phd', label: 'PhD', sub: 'Doctoral research', emoji: '3' },
+    { id: 'diploma', label: 'Diploma', sub: 'Diploma / certificate', emoji: '4' }
+  ];
+  careers = [
+    { id: 'business', label: 'Business', grad: 'linear-gradient(135deg,#4f46e5,#8b82ff)' },
+    { id: 'cs', label: 'Computer Science', grad: 'linear-gradient(135deg,#0e9384,#3fd9c4)' },
+    { id: 'engineering', label: 'Engineering', grad: 'linear-gradient(135deg,#e8762c,#f4b14a)' },
+    { id: 'medicine', label: 'Medicine', grad: 'linear-gradient(135deg,#e0457b,#ff8aae)' },
+    { id: 'arts', label: 'Arts & Design', grad: 'linear-gradient(135deg,#7c3aed,#c084fc)' },
+    { id: 'law', label: 'Law', grad: 'linear-gradient(135deg,#1e5bb8,#3b9be8)' },
+    { id: 'undecided', label: 'Undecided', grad: 'linear-gradient(135deg,#6b7280,#9aa1ad)' }
+  ];
+  destinations = [
+    { id: 'any', label: 'Any country', sub: 'Open to anywhere' },
+    { id: 'usa', label: 'USA / Canada', sub: 'North America' },
+    { id: 'europe', label: 'Europe', sub: 'EU & Switzerland' },
+    { id: 'uk', label: 'UK', sub: 'United Kingdom' },
+    { id: 'australia', label: 'Australia', sub: 'Australia & NZ' },
+    { id: 'asia', label: 'Asia', sub: 'Singapore, HK & more' }
+  ];
+  budgets = [
+    { id: 'low', label: 'Low', sub: 'Under $15K / yr' },
+    { id: 'medium', label: 'Medium', sub: '$15K – $40K / yr' },
+    { id: 'high', label: 'High', sub: '$40K+ / yr' }
+  ];
+  locations = [
+    { id: 'big', label: 'Big cities', sub: 'Buzz, jobs, networking' },
+    { id: 'small', label: 'Small cities', sub: 'Calm & affordable' },
+    { id: 'any', label: 'No preference', sub: 'Show me everything' }
+  ];
+
+  unis = [
+    { id: 'utoronto', name: 'University of Toronto', city: 'Toronto', country: 'Canada', region: 'usa', match: 96, tuition: '$42K/yr', budget: 'high', rating: '4.8', scholarship: true, grad: 'linear-gradient(135deg,#4f46e5,#8b82ff)', blurb: "Canada's top-ranked research university, globally recognised for AI, medicine and a vibrant international community across three campuses.", programs: ['cs-tor', 'mba-tor'], requirements: ['IELTS 6.5 / TOEFL 89', 'GPA 3.3+ (85%)', 'Two reference letters', 'Statement of purpose'], why: 'Matches your Computer Science focus and North America preference, with the scholarship support you flagged as important.' },
+    { id: 'eth', name: 'ETH Zürich', city: 'Zürich', country: 'Switzerland', region: 'europe', match: 94, tuition: '$1.6K/yr', budget: 'low', rating: '4.9', scholarship: true, grad: 'linear-gradient(135deg,#0e9384,#3fd9c4)', blurb: "One of the world's leading science and technology universities, with famously low tuition and powerhouse engineering and CS departments.", programs: ['robotics-eth'], requirements: ['IELTS 7.0 / TOEFL 100', 'GPA 3.5+', 'Strong maths background', 'Motivation letter'], why: 'Exceptional value — near-zero tuition fits a tighter budget while keeping you in a top-tier STEM environment.' },
+    { id: 'imperial', name: 'Imperial College London', city: 'London', country: 'UK', region: 'uk', match: 92, tuition: '$45K/yr', budget: 'high', rating: '4.8', scholarship: false, grad: 'linear-gradient(135deg,#3b4cca,#6a7bff)', blurb: 'A specialist science, engineering, medicine and business university in the heart of London with deep industry ties.', programs: ['ds-imp'], requirements: ['IELTS 7.0', 'GPA 3.5+ / First class', 'Technical interview', 'Personal statement'], why: 'A fast one-year Data Science track in a global city — ideal if you want to enter the job market quickly.' },
+    { id: 'nus', name: 'National University of Singapore', city: 'Singapore', country: 'Singapore', region: 'asia', match: 93, tuition: '$30K/yr', budget: 'medium', rating: '4.8', scholarship: true, grad: 'linear-gradient(135deg,#1e5bb8,#3b9be8)', blurb: "Asia's highest-ranked university, blending Western and Asian academic traditions with strong tech and business schools.", programs: ['cs-nus'], requirements: ['IELTS 6.5', 'GPA 3.3+', 'SAT / portfolio', 'Essays'], why: 'A balanced budget option in a thriving tech hub, with scholarships you qualify for.' },
+    { id: 'tum', name: 'TU Munich', city: 'Munich', country: 'Germany', region: 'europe', match: 90, tuition: '$2K/yr', budget: 'low', rating: '4.6', scholarship: true, grad: 'linear-gradient(135deg,#0f62ac,#48a0e0)', blurb: 'A leading German technical university with minimal tuition, strong engineering programmes and excellent industry links.', programs: ['robotics-eth'], requirements: ['IELTS 6.5', 'GPA 3.2+', 'APS certificate', 'CV'], why: 'Outstanding affordability in Europe with robust engineering pathways.' },
+    { id: 'melbourne', name: 'University of Melbourne', city: 'Melbourne', country: 'Australia', region: 'australia', match: 88, tuition: '$38K/yr', budget: 'medium', rating: '4.7', scholarship: false, grad: 'linear-gradient(135deg,#e8762c,#f4b14a)', blurb: "Australia's leading university, known for liberal breadth, research strength and one of the world's most liveable cities.", programs: ['mba-tor'], requirements: ['IELTS 6.5', 'GPA 3.0+', 'Statement of purpose'], why: 'A well-rounded option in a student-friendly city if you want the Australia experience.' },
+    { id: 'ubc', name: 'University of British Columbia', city: 'Vancouver', country: 'Canada', region: 'usa', match: 87, tuition: '$40K/yr', budget: 'high', rating: '4.6', scholarship: true, grad: 'linear-gradient(135deg,#0e3d7a,#2e6fc4)', blurb: 'A stunning west-coast campus with strong research output and a large, supportive international student body.', programs: ['cs-tor'], requirements: ['IELTS 6.5', 'GPA 3.2+', 'Two references'], why: 'Another strong Canada match with scholarship options and a great quality of life.' },
+    { id: 'mit', name: 'MIT', city: 'Cambridge', country: 'USA', region: 'usa', match: 85, tuition: '$58K/yr', budget: 'high', rating: '4.9', scholarship: true, grad: 'linear-gradient(135deg,#7a1f2b,#c03a4a)', blurb: 'The benchmark for science and engineering worldwide, with unmatched research, funding and entrepreneurial culture.', programs: ['cs-nus'], requirements: ['IELTS 7.5 / TOEFL 110', 'GPA 3.8+', 'Research experience', 'Strong recommendations'], why: 'A reach option — the pinnacle for CS, with generous need-based aid if admitted.' }
+  ];
+
+  courses = [
+    { id: 'cs-tor', name: 'MSc Computer Science', uni: 'University of Toronto', uniId: 'utoronto', level: 'Masters', tuition: '$44K/yr', duration: '2 years', entry: 'BSc CS, GPA 3.3+, IELTS 6.5', career: 'AI Engineer, Researcher, SWE', scholarship: 'Yes — Pearson award', grad: 'linear-gradient(135deg,#4f46e5,#8b82ff)' },
+    { id: 'ds-imp', name: 'MSc Data Science', uni: 'Imperial College London', uniId: 'imperial', level: 'Masters', tuition: '$46K/yr', duration: '1 year', entry: 'Quant degree, GPA 3.5+, IELTS 7', career: 'Data Scientist, ML Engineer', scholarship: 'Limited', grad: 'linear-gradient(135deg,#3b4cca,#6a7bff)' },
+    { id: 'cs-nus', name: 'BComp Computer Science', uni: 'NUS Singapore', uniId: 'nus', level: 'Undergrad', tuition: '$30K/yr', duration: '4 years', entry: 'High school, SAT, IELTS 6.5', career: 'Software Engineer, Analyst', scholarship: 'Yes — ASEAN award', grad: 'linear-gradient(135deg,#1e5bb8,#3b9be8)' },
+    { id: 'robotics-eth', name: 'MSc Robotics', uni: 'ETH Zürich', uniId: 'eth', level: 'Masters', tuition: '$1.6K/yr', duration: '2 years', entry: 'Eng degree, GPA 3.5+, IELTS 7', career: 'Robotics Engineer, Researcher', scholarship: 'Yes — ESOP', grad: 'linear-gradient(135deg,#0e9384,#3fd9c4)' },
+    { id: 'mba-tor', name: 'MBA', uni: 'Rotman, Toronto', uniId: 'utoronto', level: 'Masters', tuition: '$52K/yr', duration: '2 years', entry: 'GMAT 650+, 2y work exp', career: 'Consultant, Product Manager', scholarship: 'Merit-based', grad: 'linear-gradient(135deg,#e8762c,#f4b14a)' }
+  ];
+
+  prompts = [
+    'Which university suits me best?',
+    'Compare these courses',
+    'Show scholarship options',
+    'What are my chances at MIT?'
+  ];
+
+  componentDidMount() {
+    window.__beacon = this;
+    this._t = setTimeout(() => {
+      if (this.state.screen === 'splash') this.setState({ screen: 'landing' });
+    }, 2200);
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._b); clearTimeout(this._a); }
+  componentDidUpdate(pp, ps) {
+    if (this.state.screen === 'ai' && this.scroller) {
+      if (ps.screen !== 'ai' || ps.aiMsgs.length !== this.state.aiMsgs.length || ps.aiTyping !== this.state.aiTyping) {
+        this.scroller.scrollTop = this.scroller.scrollHeight;
+      }
+    }
+  }
+
+  setScroller = (el) => { this.scroller = el; };
+  go = (s) => this.setState({ screen: s }, () => { if (this.scroller) this.scroller.scrollTop = 0; });
+
+  uni = (id) => this.unis.find(u => u.id === id);
+  course = (id) => this.courses.find(c => c.id === id);
+  isSaved = (id) => this.state.saved.includes(id);
+  toggleSave = (id, e) => {
+    if (e && e.stopPropagation) e.stopPropagation();
+    this.setState(s => ({ saved: s.saved.includes(id) ? s.saved.filter(x => x !== id) : [...s.saved, id] }));
+  };
+  openDetail = (id) => this.setState({ detailId: id }, () => this.go('detail'));
+  setListView = (v) => this.setState({ listView: v });
+  setFilter = (f) => this.setState({ activeFilter: f });
+  toggleCompare = (id) => this.setState(s => {
+    if (s.compareIds.includes(id)) return { compareIds: s.compareIds.filter(x => x !== id) };
+    if (s.compareIds.length >= 3) return {};
+    return { compareIds: [...s.compareIds, id] };
+  });
+  setDraft = (e) => this.setState({ draft: e.target.value });
+  sendDraft = () => { this.send(this.state.draft); this.setState({ draft: '' }); };
+  onDraftKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); this.sendDraft(); } };
+  setEmail = (e) => this.setState({ email: e.target.value });
+  setPw = (e) => this.setState({ pw: e.target.value });
+  setAuthMode = (m) => this.setState({ authMode: m });
+  authNext = () => this.setState({ screen: 'onboarding', onbStep: 0 }, () => { if (this.scroller) this.scroller.scrollTop = 0; });
+
+  // onboarding
+  setP = (k, v) => this.setState(s => ({ profile: { ...s.profile, [k]: v } }));
+  toggleInterest = (id) => this.setState(s => {
+    const has = s.profile.interests.includes(id);
+    return { profile: { ...s.profile, interests: has ? s.profile.interests.filter(x => x !== id) : [...s.profile.interests, id] } };
+  });
+  next = () => {
+    const st = this.state.onbStep;
+    if (st < 5) { this.setState({ onbStep: st + 1 }); if (this.scroller) this.scroller.scrollTop = 0; }
+    else if (st === 5) {
+      this.setState({ onbStep: 6, building: true, profileReady: false });
+      clearTimeout(this._b);
+      this._b = setTimeout(() => this.setState({ building: false, profileReady: true }), 2600);
+    }
+  };
+  prev = () => {
+    const st = this.state.onbStep;
+    if (st === 0) this.go('landing');
+    else this.setState({ onbStep: st - 1 });
+  };
+
+  // ai
+  send = (text) => {
+    const t = (text || '').trim();
+    if (!t || this.state.aiTyping) return;
+    this.setState(s => ({ aiMsgs: [...s.aiMsgs, { role: 'me', text: t }], aiTyping: true }));
+    clearTimeout(this._a);
+    this._a = setTimeout(() => {
+      this.setState(s => ({ aiMsgs: [...s.aiMsgs, { role: 'ai', text: this.reply(t) }], aiTyping: false }));
+    }, 1300);
+  };
+  reply = (text) => {
+    const t = text.toLowerCase();
+    if (t.includes('suit') || t.includes('best') || t.includes('fit'))
+      return "Based on your profile — a Masters in Computer Science, open to North America, scholarship preferred — University of Toronto is your strongest match at 96%. ETH Zürich (94%) is a close second if you'd consider Europe, and it has near-zero tuition.";
+    if (t.includes('compare'))
+      return "Sure! MSc Computer Science (Toronto) runs 2 years at $44K/yr with broad AI roles. MSc Data Science (Imperial) is a faster 1-year track at $46K/yr. Want speed and the UK? Imperial. Want research depth and scholarships? Toronto.";
+    if (t.includes('scholar'))
+      return "5 of your matches offer scholarships you may qualify for. Top picks: University of Toronto (Lester B. Pearson — full ride), ETH Zürich (ESOP) and NUS (ASEAN award). Want me to shortlist these for you?";
+    if (t.includes('mit') || t.includes('chance'))
+      return "MIT is a reach at 85% — your GPA of 3.4 is below their typical 3.8+, but strong research experience and recommendations can offset that. I'd apply alongside 2–3 high-probability matches like Toronto and NUS.";
+    return "Great question! Tell me what matters most — budget, location, or course ranking — and I'll tailor a few options for you.";
+  };
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === 'dark';
+    const sorted = [...this.unis].sort((a, b) => b.match - a.match);
+    const enrich = (u) => ({
+      ...u,
+      heart: this.heartEl(this.isSaved(u.id)),
+      saved: this.isSaved(u.id),
+      open: () => this.openDetail(u.id),
+      toggleSave: (e) => this.toggleSave(u.id, e)
+    });
+    const enrichCourse = (c) => ({ ...c, open: () => this.openDetail(c.uniId) });
+    const savedUnis = this.unis.filter(u => this.isSaved(u.id));
+    const countries = new Set(this.unis.map(u => u.country));
+
+    const tabColor = (name) => {
+      const map = { home: 'home', explore: ['listing', 'detail'], compare: 'compare', ai: 'ai', profile: 'profile' };
+      const act = (name === 'home' && s.screen === 'home')
+        || (name === 'explore' && (s.screen === 'listing' || s.screen === 'detail'))
+        || (name === 'compare' && s.screen === 'compare')
+        || (name === 'ai' && s.screen === 'ai')
+        || (name === 'profile' && s.screen === 'profile');
+      return act ? 'var(--primary)' : 'var(--on-surface-3)';
+    };
+
+    return {
+      theme: s.theme,
+      themeIcon: dark ? '\u263C' : '\u263E',
+      toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
+      statusFg: (s.screen === 'splash' || s.screen === 'landing' || s.screen === 'detail') ? '#ffffff' : 'var(--on-surface)',
+
+      isSplash: s.screen === 'splash',
+      isLanding: s.screen === 'landing',
+      isLogin: s.screen === 'login',
+      isHome: s.screen === 'home',
+      isOnboarding: s.screen === 'onboarding',
+      isListing: s.screen === 'listing',
+      isDetail: s.screen === 'detail',
+      isCompare: s.screen === 'compare',
+      isAi: s.screen === 'ai',
+      isProfile: s.screen === 'profile',
+
+      showNav: ['home', 'listing', 'detail', 'compare', 'ai', 'profile'].includes(s.screen),
+      tabHome: tabColor('home'), tabExplore: tabColor('explore'), tabCompare: tabColor('compare'), tabAi: tabColor('ai'), tabProfile: tabColor('profile'),
+
+      goHome: () => this.go('home'), goExplore: () => this.go('listing'), goCompare: () => this.go('compare'),
+      goAi: () => this.go('ai'), goProfile: () => this.go('profile'),
+      startOnboarding: () => this.setState({ screen: 'onboarding', onbStep: 0 }, () => { if (this.scroller) this.scroller.scrollTop = 0; }),
+      goLogin: () => this.go('login'),
+
+      // ---------- login ----------
+      email: s.email, pw: s.pw,
+      setEmail: this.setEmail, setPw: this.setPw,
+      authNext: this.authNext,
+      backToLanding: () => this.go('landing'),
+      isSignin: s.authMode === 'signin',
+      isSignup: s.authMode === 'signup',
+      setSignin: () => this.setAuthMode('signin'),
+      setSignup: () => this.setAuthMode('signup'),
+      authTitle: s.authMode === 'signin' ? 'Welcome back' : 'Create your account',
+      authSub: s.authMode === 'signin' ? 'Sign in to pick up where you left off.' : 'Join Beacon and find your perfect university.',
+      authBtnLabel: s.authMode === 'signin' ? 'Sign in' : 'Create account',
+      signinTab: s.authMode === 'signin' ? { bg: 'var(--surface)', fg: 'var(--on-surface)', sh: 'var(--shadow-sm)' } : { bg: 'transparent', fg: 'var(--on-surface-2)', sh: 'none' },
+      signupTab: s.authMode === 'signup' ? { bg: 'var(--surface)', fg: 'var(--on-surface)', sh: 'var(--shadow-sm)' } : { bg: 'transparent', fg: 'var(--on-surface-2)', sh: 'none' },
+      canAuth: s.email.includes('@') && s.pw.length >= 1,
+
+      features: [
+        { title: 'Compare universities', sub: 'See tuition, rankings and fit side by side.', icon: this.iconEl('compare'), bg: 'var(--primary-container)', fg: 'var(--on-primary-container)' },
+        { title: 'Discover courses', sub: 'Browse programmes tailored to your goals.', icon: this.iconEl('course'), bg: 'var(--accent-container)', fg: 'var(--on-accent-container)' },
+        { title: 'AI recommendations', sub: 'Get matched and guided by Aria, 24/7.', icon: this.iconEl('ai'), bg: 'var(--amber-container)', fg: 'var(--amber)' }
+      ],
+
+      greeting: 'Welcome back',
+      userInitials: 'AK',
+      matchCount: this.unis.filter(u => u.match >= 85).length,
+      countryCount: countries.size,
+      topMatches: sorted.slice(0, 3).map(enrich),
+      recCourses: this.courses.map(enrichCourse),
+      savedList: savedUnis.map(enrich),
+      hasSaved: savedUnis.length > 0,
+      noSaved: savedUnis.length === 0,
+      savedCountLabel: savedUnis.length + ' saved',
+
+      // ---------- onboarding ----------
+      isStep0: s.onbStep === 0, isStep1: s.onbStep === 1, isStep2: s.onbStep === 2,
+      isStep3: s.onbStep === 3, isStep4: s.onbStep === 4, isStep5: s.onbStep === 5, isStep6: s.onbStep === 6,
+      stepNum: Math.min(s.onbStep + 1, 6), stepTotal: 6,
+      onbProgress: Math.round((Math.min(s.onbStep, 5) / 5) * 100) + '%',
+      showOnbHeader: s.onbStep < 6,
+      stepTitle: ['What level are you aiming for?', 'What do you want to study?', 'Where do you want to study?', "What's your budget?", 'Which city vibe suits you?', 'Your academic profile'][s.onbStep] || '',
+      stepSub: ['This shapes every recommendation we make.', 'Pick all the fields that interest you.', 'Choose a region, or stay open.', 'Approximate tuition per year.', 'Where would you feel most at home?', 'Almost done — this fine-tunes your matches.'][s.onbStep] || '',
+
+      levelOpts: this.levels.map(o => ({ ...o, selected: s.profile.level === o.id, choose: () => this.setP('level', o.id) })),
+      careerOpts: this.careers.map(o => ({ ...o, selected: s.profile.interests.includes(o.id), choose: () => this.toggleInterest(o.id) })),
+      destOpts: this.destinations.map(o => ({ ...o, selected: s.profile.destination === o.id, choose: () => this.setP('destination', o.id) })),
+      budgetOpts: this.budgets.map(o => ({ ...o, selected: s.profile.budget === o.id, choose: () => this.setP('budget', o.id) })),
+      locOpts: this.locations.map(o => ({ ...o, selected: s.profile.location === o.id, choose: () => this.setP('location', o.id) })),
+
+      scholarship: s.profile.scholarship,
+      toggleScholarship: () => this.setP('scholarship', !s.profile.scholarship),
+      scholarKnob: s.profile.scholarship ? 'translateX(22px)' : 'translateX(0)',
+      scholarTrack: s.profile.scholarship ? 'var(--primary)' : 'var(--surface-variant)',
+
+      gpa: s.profile.gpa.toFixed(1),
+      setGpa: (e) => this.setP('gpa', parseFloat(e.target.value)),
+      englishOpts: ['IELTS', 'TOEFL', 'None'].map(o => ({ id: o, selected: s.profile.english === o, choose: () => this.setP('english', o) })),
+
+      canContinue: [!!s.profile.level, s.profile.interests.length > 0, !!s.profile.destination, !!s.profile.budget, !!s.profile.location, true][s.onbStep] !== false,
+      continueLabel: s.onbStep === 5 ? 'Build my profile' : 'Continue',
+      next: this.next, prev: this.prev,
+      building: s.building, profileReady: s.profileReady,
+      goRecommendations: () => this.go('home'),
+
+      // ---------- listing ----------
+      filters: [
+        { id: 'all', label: 'All' }, { id: 'scholarship', label: 'Scholarships' }, { id: 'low', label: 'Low cost' },
+        { id: 'usa', label: 'N. America' }, { id: 'europe', label: 'Europe' }, { id: 'uk', label: 'UK' }, { id: 'asia', label: 'Asia' }, { id: 'australia', label: 'Australia' }
+      ].map(f => {
+        const a = s.activeFilter === f.id;
+        return { ...f, choose: () => this.setFilter(f.id),
+          chipBg: a ? 'var(--primary)' : 'var(--surface)',
+          chipFg: a ? 'var(--on-primary)' : 'var(--on-surface-2)',
+          chipBorder: a ? 'var(--primary)' : 'var(--outline)' };
+      }),
+      isListView: s.listView === 'list',
+      isGridView: s.listView === 'grid',
+      setListView: () => this.setListView('list'),
+      setGridView: () => this.setListView('grid'),
+      listBtnBg: s.listView === 'list' ? 'var(--surface)' : 'transparent',
+      listBtnFg: s.listView === 'list' ? 'var(--primary)' : 'var(--on-surface-3)',
+      gridBtnBg: s.listView === 'grid' ? 'var(--surface)' : 'transparent',
+      gridBtnFg: s.listView === 'grid' ? 'var(--primary)' : 'var(--on-surface-3)',
+      filteredUnis: (() => {
+        const f = s.activeFilter;
+        let list = sorted;
+        if (f === 'scholarship') list = list.filter(u => u.scholarship);
+        else if (f === 'low') list = list.filter(u => u.budget === 'low');
+        else if (['usa', 'europe', 'uk', 'asia', 'australia'].includes(f)) list = list.filter(u => u.region === f);
+        return list.map(enrich);
+      })(),
+      resultLabel: (() => {
+        const f = s.activeFilter;
+        let n = sorted.length;
+        if (f === 'scholarship') n = sorted.filter(u => u.scholarship).length;
+        else if (f === 'low') n = sorted.filter(u => u.budget === 'low').length;
+        else if (['usa', 'europe', 'uk', 'asia', 'australia'].includes(f)) n = sorted.filter(u => u.region === f).length;
+        return n + ' universities';
+      })(),
+
+      // ---------- detail ----------
+      detail: (() => {
+        const d = this.uni(s.detailId);
+        return { ...d, heart: this.heartEl(this.isSaved(d.id)), saved: this.isSaved(d.id), toggleSave: () => this.toggleSave(d.id) };
+      })(),
+      detailSaveLabel: this.isSaved(s.detailId) ? 'Saved' : 'Save',
+      detailCourses: this.courses.filter(c => c.uniId === s.detailId).map(enrichCourse),
+      goCompareFromDetail: () => this.go('compare'),
+
+      // ---------- compare ----------
+      compareCols: s.compareIds.map(id => this.course(id)).filter(Boolean).map(c => ({ ...c, remove: () => this.toggleCompare(c.id) })),
+      compareCount: s.compareIds.length,
+      compareEmpty: s.compareIds.length === 0,
+      courseChips: this.courses.map(c => {
+        const a = s.compareIds.includes(c.id);
+        return { ...c, toggle: () => this.toggleCompare(c.id),
+          chipBg: a ? 'var(--primary-container)' : 'var(--surface)',
+          chipBorder: a ? 'var(--primary)' : 'var(--outline-2)',
+          chipFg: a ? 'var(--on-primary-container)' : 'var(--on-surface)',
+          chipSub: a ? 'var(--on-primary-container)' : 'var(--on-surface-3)' };
+      }),
+
+      // ---------- ai ----------
+      aiMsgs: s.aiMsgs.map(m => ({ ...m, me: m.role === 'me', ai: m.role === 'ai' })),
+      aiTyping: s.aiTyping,
+      draft: s.draft,
+      setDraft: this.setDraft, sendDraft: this.sendDraft, onDraftKey: this.onDraftKey,
+      promptChips: this.prompts.map(p => ({ text: p, send: () => this.send(p) })),
+
+      // ---------- profile ----------
+      profileName: 'Aman Khanna',
+      profileEmail: 'aman.k@email.com',
+      profileRows: [
+        { k: 'Study level', v: (this.levels.find(x => x.id === s.profile.level) || {}).label || '—' },
+        { k: 'Interests', v: s.profile.interests.map(i => (this.careers.find(c => c.id === i) || {}).label).filter(Boolean).join(', ') || '—' },
+        { k: 'Destination', v: (this.destinations.find(x => x.id === s.profile.destination) || {}).label || '—' },
+        { k: 'Budget', v: ((this.budgets.find(x => x.id === s.profile.budget) || {}).label || '—') + (s.profile.scholarship ? '  ·  Scholarship' : '') },
+        { k: 'City type', v: (this.locations.find(x => x.id === s.profile.location) || {}).label || '—' },
+        { k: 'GPA', v: s.profile.gpa.toFixed(1) },
+        { k: 'English test', v: s.profile.english }
+      ],
+      savedProfileUnis: savedUnis.map(enrich),
+      savedProfileCourses: this.courses.filter(c => this.isSaved(c.uniId)).map(enrichCourse),
+      hasSavedProfile: savedUnis.length > 0,
+      editProfile: () => this.setState({ screen: 'onboarding', onbStep: 0 }, () => { if (this.scroller) this.scroller.scrollTop = 0; }),
+      logout: () => this.setState({ email: '', pw: '', authMode: 'signin' }, () => this.go('login'))
+    };
+  }
+}
+</script>
+</body>
+</html>
